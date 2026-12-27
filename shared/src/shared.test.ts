@@ -3,6 +3,7 @@ import {
   assessPriority,
   compareIncidentsForTriage,
   distanceKm,
+  formatDistance,
   incidentCreateSchema,
   registerSchema,
   syncBatchSchema,
@@ -143,5 +144,26 @@ describe('distanceKm', () => {
     const d = distanceKm({ latitude: 11.0168, longitude: 76.9558 }, { latitude: 13.0827, longitude: 80.2707 });
     expect(d).toBeGreaterThan(400);
     expect(d).toBeLessThan(450);
+  });
+});
+
+describe('formatDistance', () => {
+  it.each([
+    [0.996, '1.0 km'],
+    [9.96, '10 km'],
+  ])('uses the next unit or precision when %s km rounds to a boundary', (km, expected) => {
+    expect(formatDistance(km)).toBe(expected);
+  });
+
+  it.each([
+    [0, '10 m'],
+    [0.994, '990 m'],
+    [1, '1.0 km'],
+    [1.24, '1.2 km'],
+    [9.94, '9.9 km'],
+    [10, '10 km'],
+    [12.6, '13 km'],
+  ])('preserves existing formatting for %s km', (km, expected) => {
+    expect(formatDistance(km)).toBe(expected);
   });
 });
