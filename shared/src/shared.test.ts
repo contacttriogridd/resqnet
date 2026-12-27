@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   assessPriority,
+  coarsen,
   compareIncidentsForTriage,
+  compassDirection,
   distanceKm,
+  formatCoordinates,
   incidentCreateSchema,
   registerSchema,
   syncBatchSchema,
@@ -143,5 +146,42 @@ describe('distanceKm', () => {
     const d = distanceKm({ latitude: 11.0168, longitude: 76.9558 }, { latitude: 13.0827, longitude: 80.2707 });
     expect(d).toBeGreaterThan(400);
     expect(d).toBeLessThan(450);
+  });
+});
+
+describe('compassDirection', () => {
+  const from = { latitude: 11, longitude: 77 };
+
+  it.each([
+    ['N', 12, 77],
+    ['NE', 12, 78],
+    ['E', 11, 78],
+    ['S', 10, 77],
+    ['W', 11, 76],
+  ])('points %s', (direction, latitude, longitude) => {
+    expect(compassDirection(from, { latitude, longitude })).toBe(direction);
+  });
+});
+
+describe('coarsen', () => {
+  const home = { latitude: 11.01685, longitude: -76.95583 };
+
+  it('keeps two decimals by default', () => {
+    expect(coarsen(home)).toEqual({ latitude: 11.02, longitude: -76.96 });
+  });
+
+  it('keeps the chosen number of decimals', () => {
+    expect(coarsen(home, 1)).toEqual({ latitude: 11, longitude: -77 });
+    expect(coarsen(home, 3)).toEqual({ latitude: 11.017, longitude: -76.956 });
+  });
+});
+
+describe('formatCoordinates', () => {
+  it('names the northern and eastern hemispheres', () => {
+    expect(formatCoordinates({ latitude: 11.0168, longitude: 76.9558 })).toBe('11.01680° N, 76.95580° E');
+  });
+
+  it('names the southern and western hemispheres without a minus sign', () => {
+    expect(formatCoordinates({ latitude: -33.8688, longitude: -151.2093 })).toBe('33.86880° S, 151.20930° W');
   });
 });
